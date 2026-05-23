@@ -17,7 +17,6 @@ export function recommendationScore(sender: Profile, recipient: Profile, rule: M
   const audienceOverlap = overlap(sender.targetAudience, [recipient.title, recipient.company].filter(Boolean) as string[]) * 15;
   const acceptsLikelyPitch = rule?.acceptedTypes.some((type) => ["resume", "github", "portfolio", "collaboration"].includes(type)) ? 17 : 0;
   const recipientCompleteness = [recipient.linkedinUrl, recipient.headline, recipient.title, recipient.company].filter(Boolean).length * 5;
-  const reputation = Math.min(sender.reputation, 100) * 0.1;
 
-  return Math.min(100, Math.round(skillOverlap + interestOverlap + audienceOverlap + acceptsLikelyPitch + recipientCompleteness + reputation));
+  return Math.min(100, Math.round(skillOverlap + interestOverlap + audienceOverlap + acceptsLikelyPitch + recipientCompleteness));
 }

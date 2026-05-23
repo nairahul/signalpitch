@@ -11,7 +11,6 @@ export async function ensureProfile(userId: string) {
   const profile = await prisma.profile.create({
     data: {
       userId,
-      headline: "Open to relevant professional conversations.",
       skills: [],
       interests: [],
       targetAudience: [],

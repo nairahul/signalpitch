@@ -57,9 +57,9 @@ export default async function DashboardPage() {
           <p className="muted">Spent only when a pitch passes guardrails.</p>
         </article>
         <article className="card metric span-3">
-          <p className="muted">Reputation</p>
-          <strong>{profile.reputation}</strong>
-          <p className="muted">Improves with useful replies and low reports.</p>
+          <p className="muted">Sent messages</p>
+          <strong>{sentCount}</strong>
+          <p className="muted">Saved from your real account history.</p>
         </article>
         <article className="card metric span-3">
           <p className="muted">Profile strength</p>
@@ -67,9 +67,9 @@ export default async function DashboardPage() {
           <p className="muted">Proof links improve delivery quality.</p>
         </article>
         <article className="card metric span-3">
-          <p className="muted">Messages</p>
-          <strong>{sentCount}</strong>
-          <p className="muted">{inboxCount} received in your inbox.</p>
+          <p className="muted">Inbox messages</p>
+          <strong>{inboxCount}</strong>
+          <p className="muted">Received from real SignalPitch users.</p>
         </article>
         <section className="span-12">
           <h2>Recommended people</h2>

@@ -78,7 +78,7 @@ model Profile {
   targetAudience  String[] @default([])
   accepting       Boolean  @default(true)
   outreachCredits Int      @default(6)
-  reputation      Int      @default(70)
+  reputation      Int      @default(0)
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt

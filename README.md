@@ -8,7 +8,7 @@ SignalPitch is a production-oriented version of the prototype: a professional ou
 - PostgreSQL persistence through Prisma
 - Saved user profiles and proof links
 - Saved sent messages and inbox messages
-- Real user search across SignalPitch profiles
+- Real user search across SignalPitch profiles, with no seeded fake people
 - Recommendation scoring from skills, interests, audience, and recipient rules
 - Guarded message sending
 - LinkedIn URL storage and display in search/message popup
@@ -70,12 +70,14 @@ For production, add the deployed domain and callback URL.
 
 1. User signs in with Google.
 2. App creates or restores their account.
-3. User completes profile, proof links, LinkedIn URL, skills, interests, and message rules.
-4. Search shows real SignalPitch users from the database.
-5. Recommendations are sorted by match quality.
-6. Message composer shows photo, profile details, LinkedIn link, and recipient guardrails.
-7. Message sends only if it passes guardrails.
-8. Sent and received messages persist across login sessions.
+3. New users receive a starting outreach credit balance.
+4. User completes profile, proof links, LinkedIn URL, skills, interests, and message rules.
+5. Dashboard stats come from their account: credits, sent messages, inbox messages, and profile completeness.
+6. Search shows real SignalPitch users from the database.
+7. Recommendations are sorted by match quality.
+8. Message composer shows photo, profile details, LinkedIn link, and recipient guardrails.
+9. Message sends only if it passes guardrails.
+10. Sent and received messages persist across login sessions.
 
 ## Next Build Steps
 
