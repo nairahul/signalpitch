@@ -7,7 +7,19 @@ import { requireUser } from "@/lib/session";
 import { ensureProfile } from "@/lib/profile";
 import { scorePitch } from "@/lib/guardrails";
 
-export async function sendMessage(formData: FormData) {
+export type SendMessageState = {
+  error?: string;
+};
+
+const defaultRecipientRule = {
+  acceptedTypes: ["resume", "github", "portfolio", "collaboration"],
+  requiredLinks: [] as string[],
+  requiredTopics: [] as string[],
+  blockedPhrases: ["mass mail", "copy paste", "please hire me"],
+  minWords: 60,
+};
+
+export async function sendMessage(_previousState: SendMessageState, formData: FormData): Promise<SendMessageState> {
   const user = await requireUser();
   const senderProfile = await ensureProfile(user.id);
   const recipientId = String(formData.get("recipientId") ?? "");
@@ -20,9 +32,11 @@ export async function sendMessage(formData: FormData) {
     include: { profile: true, messageRule: true },
   });
 
-  if (!recipient?.profile || !recipient.messageRule) {
-    throw new Error("Recipient is not available.");
+  if (!recipient?.profile) {
+    return { error: "This recipient is not available for messages yet." };
   }
+
+  const recipientRule = recipient.messageRule ?? defaultRecipientRule;
 
   const result = scorePitch({
     sender: senderProfile,
@@ -32,7 +46,7 @@ export async function sendMessage(formData: FormData) {
       accepting: recipient.profile.accepting,
       interests: recipient.profile.interests,
     },
-    rule: recipient.messageRule,
+    rule: recipientRule,
     pitchType,
     subject,
     body,
@@ -40,11 +54,21 @@ export async function sendMessage(formData: FormData) {
 
   if (!result.passed) {
     const failed = result.checks.filter((check) => !check.ok).map((check) => check.text).join(" ");
-    throw new Error(`Message blocked by guardrails. ${failed}`);
+    return { error: `Message blocked by guardrails. ${failed}` };
   }
 
-  await prisma.$transaction([
-    prisma.message.create({
+  const delivered = await prisma.$transaction(async (tx) => {
+    const updatedProfile = await tx.profile.updateMany({
+      where: {
+        userId: user.id,
+        outreachCredits: { gt: 0 },
+      },
+      data: { outreachCredits: { decrement: 1 } },
+    });
+
+    if (updatedProfile.count === 0) return false;
+
+    const message = await tx.message.create({
       data: {
         senderId: user.id,
         recipientId,
@@ -53,19 +77,23 @@ export async function sendMessage(formData: FormData) {
         body,
         qualityScore: result.score,
       },
-    }),
-    prisma.profile.update({
-      where: { userId: user.id },
-      data: { outreachCredits: { decrement: 1 } },
-    }),
-    prisma.outreachEvent.create({
+    });
+
+    await tx.outreachEvent.create({
       data: {
         userId: user.id,
         eventType: "message_delivered",
         points: 1,
+        messageId: message.id,
       },
-    }),
-  ]);
+    });
+
+    return true;
+  });
+
+  if (!delivered) {
+    return { error: "You do not have outreach credits available." };
+  }
 
   revalidatePath("/dashboard");
   revalidatePath("/messages");

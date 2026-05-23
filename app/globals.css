@@ -540,6 +540,18 @@ h3 {
   background: #fff;
 }
 
+.notice {
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--blue-soft);
+  color: #163f61;
+}
+
+.danger-note {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
 @media (max-width: 920px) {
   .landing,
   .shell,

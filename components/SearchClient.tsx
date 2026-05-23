@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { sendMessage } from "@/app/actions/messages";
 
 export type SearchPersonView = {
@@ -30,6 +30,7 @@ export function SearchClient({ people }: { people: SearchPersonView[] }) {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [selected, setSelected] = useState<SearchPersonView | null>(null);
+  const [messageState, sendMessageAction, isSending] = useActionState(sendMessage, {});
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -145,7 +146,7 @@ export function SearchClient({ people }: { people: SearchPersonView[] }) {
               </button>
             </div>
             <div className="split">
-              <form className="form" action={sendMessage}>
+              <form className="form" action={sendMessageAction}>
                 <input type="hidden" name="recipientId" value={selected.userId} />
                 <div className="field">
                   <label htmlFor="pitchType">Pitch type</label>
@@ -166,8 +167,9 @@ export function SearchClient({ people }: { people: SearchPersonView[] }) {
                   <textarea id="body" name="body" placeholder={`Hi ${selected.name.split(" ")[0]}, I saw your focus on...`} required />
                 </div>
                 <button className="primary" type="submit">
-                  Run guardrails and send
+                  {isSending ? "Checking..." : "Run guardrails and send"}
                 </button>
+                {messageState.error ? <div className="notice danger-note">{messageState.error}</div> : null}
               </form>
               <aside className="card">
                 <h2>Must pass</h2>
