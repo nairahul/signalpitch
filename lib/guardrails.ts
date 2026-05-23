@@ -39,7 +39,13 @@ export function scorePitch({
   const words = body.trim().split(/\s+/).filter(Boolean).length;
   const requiredTopics = rule.requiredTopics.length ? rule.requiredTopics : recipient.interests;
   const firstName = recipient.name?.split(" ")[0]?.toLowerCase();
+  const fullName = recipient.name?.toLowerCase();
   const company = recipient.company?.toLowerCase();
+  const mentionsRecipient = Boolean(
+    (firstName && text.includes(firstName)) ||
+      (fullName && text.includes(fullName)) ||
+      (company && text.includes(company)),
+  );
 
   const checks = [
     { ok: recipient.accepting, text: "Recipient is accepting messages." },
@@ -51,7 +57,7 @@ export function scorePitch({
     { ok: !rule.requiredLinks.includes("resume") || Boolean(sender.resumeUrl), text: "Required resume proof is attached." },
     { ok: !requiredTopics.length || requiredTopics.some((topic) => text.includes(topic.toLowerCase())), text: "Message matches a requested topic." },
     { ok: !rule.blockedPhrases.some((phrase) => text.includes(phrase.toLowerCase())), text: "Message avoids blocked phrases." },
-    { ok: Boolean((firstName && text.includes(firstName)) || (company && text.includes(company))), text: "Message is personalized." },
+    { ok: mentionsRecipient, text: "Mention the recipient's name or company so the pitch is clearly personalized." },
   ];
 
   const score = Math.round((checks.filter((check) => check.ok).length / checks.length) * 100);
