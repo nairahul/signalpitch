@@ -57,39 +57,40 @@ export async function sendMessage(_previousState: SendMessageState, formData: Fo
     return { error: `Message blocked by guardrails. ${failed}` };
   }
 
-  const delivered = await prisma.$transaction(async (tx) => {
-    const updatedProfile = await tx.profile.updateMany({
-      where: {
-        userId: user.id,
-        outreachCredits: { gt: 0 },
-      },
-      data: { outreachCredits: { decrement: 1 } },
-    });
+  const delivered = await prisma
+    .$transaction(async (tx) => {
+      const updatedProfile = await tx.profile.updateMany({
+        where: {
+          userId: user.id,
+          outreachCredits: { gt: 0 },
+        },
+        data: { outreachCredits: { decrement: 1 } },
+      });
 
-    if (updatedProfile.count === 0) return false;
+      if (updatedProfile.count === 0) return false;
 
-    const message = await tx.message.create({
-      data: {
-        senderId: user.id,
-        recipientId,
-        pitchType,
-        subject,
-        body,
-        qualityScore: result.score,
-      },
-    });
+      await tx.message.create({
+        data: {
+          senderId: user.id,
+          recipientId,
+          pitchType,
+          subject,
+          body,
+          qualityScore: result.score,
+        },
+      });
 
-    await tx.outreachEvent.create({
-      data: {
-        userId: user.id,
-        eventType: "message_delivered",
-        points: 1,
-        messageId: message.id,
-      },
-    });
+      await tx.outreachEvent.create({
+        data: {
+          userId: user.id,
+          eventType: "message_delivered",
+          points: 1,
+        },
+      });
 
-    return true;
-  });
+      return true;
+    })
+    .catch(() => false);
 
   if (!delivered) {
     return { error: "You do not have outreach credits available." };
