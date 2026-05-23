@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String          @id @default(cuid())
+  name          String?
+  email         String?         @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  profile       Profile?
+  messageRule   MessageRule?
+  sentMessages  Message[]       @relation("SentMessages")
+  inboxMessages Message[]       @relation("InboxMessages")
+  events        OutreachEvent[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  title           String?
+  company         String?
+  location        String?
+  headline        String?
+  resumeUrl       String?
+  githubUrl       String?
+  portfolioUrl    String?
+  linkedinUrl     String?
+  skills          String[] @default([])
+  interests       String[] @default([])
+  targetAudience  String[] @default([])
+  accepting       Boolean  @default(true)
+  outreachCredits Int      @default(6)
+  reputation      Int      @default(70)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model MessageRule {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  acceptedTypes  String[] @default(["resume", "github", "portfolio", "collaboration"])
+  requiredLinks  String[] @default([])
+  requiredTopics String[] @default([])
+  blockedPhrases String[] @default(["mass mail", "copy paste", "please hire me"])
+  minWords       Int      @default(60)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Message {
+  id           String   @id @default(cuid())
+  senderId     String
+  recipientId  String
+  pitchType    String
+  subject      String
+  body         String
+  qualityScore Int
+  status       String   @default("delivered")
+  sender       User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient    User     @relation("InboxMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+}
+
+model OutreachEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  eventType String
+  points    Int      @default(0)
+  messageId String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
