@@ -29,6 +29,7 @@ export default async function DashboardPage() {
     .map((candidate) => ({
       ...candidate,
       score: recommendationScore(profile, candidate, ruleByUser.get(candidate.userId) ?? null),
+      displayName: candidate.user.name || candidate.user.email || "SignalPitch user",
     }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 4);
@@ -83,10 +84,10 @@ export default async function DashboardPage() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img className="avatar" src={person.user.image} alt="" />
                       ) : (
-                        <div className="avatar">{person.user.name?.slice(0, 2) ?? "SP"}</div>
+                        <div className="avatar">{person.displayName.slice(0, 2).toUpperCase()}</div>
                       )}
                       <div>
-                        <h3>{person.user.name}</h3>
+                        <h3>{person.displayName}</h3>
                         <p className="muted">
                           {person.title || "Professional"} {person.company ? `at ${person.company}` : ""}
                         </p>
