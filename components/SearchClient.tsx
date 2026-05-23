@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { sendMessage } from "@/app/actions/messages";
 
 export type SearchPersonView = {
@@ -31,6 +31,13 @@ export function SearchClient({ people }: { people: SearchPersonView[] }) {
   const [type, setType] = useState("all");
   const [selected, setSelected] = useState<SearchPersonView | null>(null);
   const [messageState, sendMessageAction, isSending] = useActionState(sendMessage, {});
+
+  useEffect(() => {
+    if (messageState.success) {
+      setSelected(null);
+      window.location.href = "/messages";
+    }
+  }, [messageState.success]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -170,6 +177,7 @@ export function SearchClient({ people }: { people: SearchPersonView[] }) {
                   {isSending ? "Checking..." : "Run guardrails and send"}
                 </button>
                 {messageState.error ? <div className="notice danger-note">{messageState.error}</div> : null}
+                {messageState.success ? <div className="notice">Message delivered. Opening your sent messages...</div> : null}
               </form>
               <aside className="card">
                 <h2>Must pass</h2>

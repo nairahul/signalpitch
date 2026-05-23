@@ -9,6 +9,7 @@ import { scorePitch } from "@/lib/guardrails";
 
 export type SendMessageState = {
   error?: string;
+  success?: boolean;
 };
 
 const defaultRecipientRule = {
@@ -93,10 +94,10 @@ export async function sendMessage(_previousState: SendMessageState, formData: Fo
     .catch(() => false);
 
   if (!delivered) {
-    return { error: "You do not have outreach credits available." };
+    return { error: "The message could not be delivered. Check your credits and try again." };
   }
 
   revalidatePath("/dashboard");
   revalidatePath("/messages");
-  redirect("/messages");
+  return { success: true };
 }
